@@ -1,1 +1,1 @@
-export function localizeText(text: string) { return text; }
+export function localizeText(text: string, lang?: string) { return text; }
