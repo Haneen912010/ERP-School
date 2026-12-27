@@ -23,17 +23,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [activeRole, setActiveRole] = useState("admin");
   const [isDark, setIsDark] = useState(true);
-  const [lang, setLang] = useState<"ar" | "en">(() => {
-    if (typeof window !== "undefined") return (localStorage.getItem("erp_language") as "ar" | "en") || "ar";
-    return "ar";
-  });
+  const [lang, setLang] = useState<"ar" | "en">("ar");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [, setRefresh] = useState(0);
 
   useEffect(() => {
+    const savedLang = localStorage.getItem("erp_language");
+    if (savedLang === "ar" || savedLang === "en") setLang(savedLang);
+    setIsDark(localStorage.getItem("erp_theme") !== "light");
+  }, []);
+
+  useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    localStorage.setItem("erp_language", lang);
   }, [lang]);
+
+  useEffect(() => {
+    localStorage.setItem("erp_theme", isDark ? "dark" : "light");
+  }, [isDark]);
 
   // تحديث البوابة الحالية تلقائياً من الرابط (مع الاحتفاظ بها في صفحة الإعدادات)
   const pathRole = pathname.split("/")[1];

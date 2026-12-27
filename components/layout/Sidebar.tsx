@@ -37,6 +37,7 @@ export default function Sidebar() {
     ],
     parent: [
       { label: lang === "ar" ? "متابعة مستوى الأبناء" : "Child Tracking", href: "/parent/dashboard", icon: HeartHandshake },
+      { label: lang === "ar" ? "الأقساط والسداد" : "Tuition & Payments", href: "/parent/payments", icon: CreditCard },
     ],
   };
 

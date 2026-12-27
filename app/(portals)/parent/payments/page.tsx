@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { CreditCard, CheckCircle2, Receipt, ShieldCheck } from "lucide-react";
 import { useApp } from "../../../../context/AppContext";
+import { localizeText } from "../../../../utils/localize";
 
 export default function ParentPaymentsPage() {
   const { isDark, lang, t } = useApp();
@@ -43,7 +44,7 @@ export default function ParentPaymentsPage() {
                   {inst.paid ? (lang === "ar" ? "مسدد ✓" : "Paid ✓") : (lang === "ar" ? "مستحق الدفع" : "Due")}
                 </span>
               </div>
-              <h3 className="font-bold text-base">{inst.title}</h3>
+              <h3 className="font-bold text-base">{localizeText(inst.title, lang)}</h3>
               <p className="text-2xl font-extrabold text-emerald-500">{inst.amount.toLocaleString()} <span className="text-xs font-normal">{t.currency}</span></p>
               <p className="text-xs text-zinc-500">{lang === "ar" ? `تاريخ الاستحقاق: ${inst.dueDate}` : `Due Date: ${inst.dueDate}`}</p>
             </div>

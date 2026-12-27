@@ -13,7 +13,11 @@ export default function ParentDashboardPage() {
 
   const childUsername = typeof window !== "undefined" ? localStorage.getItem("erp_parent_child") || "Haneen" : "Haneen";
   const child = STUDENTS_DB.find((s) => s.username === childUsername) || STUDENTS_DB[0];
-  const liveAtt = studentAttendance.find((s) => s.name === child.username);
+  const liveAtt = studentAttendance.find((s) =>
+    s.name === child.fullName ||
+    s.name === child.username ||
+    s.name.includes(child.fullName.replace(/\s*\([^)]*\)\s*/, "").trim())
+  );
   const avg = (child.subjects.reduce((acc, s) => acc + s.score, 0) / child.subjects.length).toFixed(1);
   const remaining = child.fees.total - child.fees.paid;
   const feeData = [

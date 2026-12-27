@@ -4,6 +4,7 @@ import { CheckCircle2, Calendar, Cpu, Bell, GraduationCap } from "lucide-react";
 import { useApp } from "../../../../context/AppContext";
 import { useSchoolSync } from "../../../../context/SchoolSyncContext";
 import { STUDENTS_DB } from "../../../../constants/schoolUsers";
+import { localizeText } from "../../../../utils/localize";
 
 export default function StudentDashboardPage() {
   const { username, isDark, lang } = useApp();
@@ -37,15 +38,15 @@ export default function StudentDashboardPage() {
           <div>
             <div className="flex flex-wrap gap-2">
               <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500">
-                {student.grade}
+                {localizeText(student.grade, lang)}
               </span>
               <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">
-                {student.department}
+                {localizeText(student.department, lang)}
               </span>
             </div>
             <p className="text-xs text-zinc-500 mt-1">
               {lang === "ar" ? "المواد المقررة:" : "Subjects:"}{" "}
-              {student.subjects.map((sub) => sub.name).join(" • ")}
+              {student.subjects.map((sub) => localizeText(sub.name, lang)).join(" • ")}
             </p>
           </div>
         </div>
@@ -77,8 +78,8 @@ export default function StudentDashboardPage() {
             <Bell className="w-5 h-5 text-amber-500" />
             <p className="text-xs font-bold">
               {lang === "ar"
-                ? `لديك (${myTasks.length}) واجب جديد مرسل لـ ${student.grade}!`
-                : `You have ${myTasks.length} new assignment(s)!`}
+                ? `لديك (${myTasks.length}) واجب جديد مرسل لـ ${localizeText(student.grade, lang)}!`
+                : `You have ${myTasks.length} new ${myTasks.length === 1 ? "assignment" : "assignments"}!`}
             </p>
           </div>
           <a href="/student/assignments" className="text-xs font-bold text-amber-500 underline">
@@ -95,7 +96,9 @@ export default function StudentDashboardPage() {
         <h3 className="font-bold text-base mb-4 flex items-center gap-2">
           <Calendar className="w-5 h-5 text-emerald-500" />
           <span>
-            {lang === "ar" ? `جدول المواد (${student.department})` : "My Subjects Schedule"}
+            {lang === "ar"
+              ? `جدول المواد (${localizeText(student.department, lang)})`
+              : "My Subjects Schedule"}
           </span>
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -110,11 +113,11 @@ export default function StudentDashboardPage() {
                 <span className="text-xs font-bold text-emerald-500">
                   {lang === "ar" ? `الحصة ${i + 1}` : `Period ${i + 1}`}
                 </span>
-                <h4 className="font-bold text-sm mt-0.5">{sub.name}</h4>
+                <h4 className="font-bold text-sm mt-0.5">{localizeText(sub.name, lang)}</h4>
               </div>
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-violet-500/15 text-violet-500">
                 <Cpu className="w-3.5 h-3.5" />
-                {student.deptShort}
+                {localizeText(student.deptShort, lang)}
               </span>
             </div>
           ))}

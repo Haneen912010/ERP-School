@@ -10,6 +10,7 @@ import { useApp } from "../../context/AppContext";
 export default function LoginForm({ selectedRole }: { selectedRole: UserRole }) {
   const router = useRouter();
   const { isDark, lang } = useApp();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [nameInput, setNameInput] = useState("");
   const [password, setPassword] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
@@ -17,35 +18,59 @@ export default function LoginForm({ selectedRole }: { selectedRole: UserRole }) 
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setIsSubmitting(true);
     const cleanName = nameInput.trim();
 
     if (selectedRole === "student") {
       const st = STUDENTS_DB.find(
         (s) => s.username.toLowerCase() === cleanName.toLowerCase() && s.password === password
       );
-      if (!st) return setErrorMsg(lang === "ar" ? "اسم الطالب أو كلمة المرور غير صحيحة!" : "Invalid student credentials!");
+      if (!st) {
+        setIsSubmitting(false);
+        return setErrorMsg(lang === "ar" ? "اسم الطالب أو كلمة المرور غير صحيحة!" : "Invalid student credentials!");
+      }
       localStorage.setItem("erp_user_student", st.username);
     } else if (selectedRole === "parent") {
       const child = STUDENTS_DB.find((s) => s.password === password);
-      if (!child) return setErrorMsg(lang === "ar" ? "كلمة مرور الطالب غير صحيحة!" : "Invalid student password!");
+      if (!child) {
+        setIsSubmitting(false);
+        return setErrorMsg(lang === "ar" ? "كلمة مرور الطالب غير صحيحة!" : "Invalid student password!");
+      }
       localStorage.setItem("erp_user_parent", cleanName || (lang === "ar" ? "ولي الأمر" : "Parent"));
       localStorage.setItem("erp_parent_child", child.username);
     } else if (selectedRole === "teacher") {
       const tch = TEACHERS_DB.find((t) => t.username === cleanName && t.password === password);
-      if (!tch) return setErrorMsg(lang === "ar" ? "اسم المعلم أو كلمة المرور غير صحيحة!" : "Invalid teacher credentials!");
+      if (!tch) {
+        setIsSubmitting(false);
+        return setErrorMsg(lang === "ar" ? "اسم المعلم أو كلمة المرور غير صحيحة!" : "Invalid teacher credentials!");
+      }
       localStorage.setItem("erp_user_teacher", tch.username);
     } else if (selectedRole === "admin") {
-      if (password !== "admin123") return setErrorMsg(lang === "ar" ? "كلمة مرور الإدارة العليا غير صحيحة!" : "Invalid Admin password!");
+      if (password !== "admin123") {
+        setIsSubmitting(false);
+        return setErrorMsg(lang === "ar" ? "كلمة مرور الإدارة العليا غير صحيحة!" : "Invalid Admin password!");
+      }
       localStorage.setItem("erp_user_admin", cleanName || (lang === "ar" ? "المدير العام" : "General Manager"));
     } else if (selectedRole === "staff") {
-      if (password !== "staff123") return setErrorMsg(lang === "ar" ? "كلمة مرور الشؤون والكنترول غير صحيحة!" : "Invalid Staff password!");
+      if (password !== "staff123") {
+        setIsSubmitting(false);
+        return setErrorMsg(lang === "ar" ? "كلمة مرور الشؤون والكنترول غير صحيحة!" : "Invalid Staff password!");
+      }
       localStorage.setItem("erp_user_staff", cleanName || (lang === "ar" ? "مسؤول الشؤون" : "Staff Officer"));
     }
 
     setErrorMsg("");
     setNameInput("");
     setPassword("");
-    if (currentRoleInfo) router.push(currentRoleInfo.redirectPath);
+    if (currentRoleInfo) {
+      router.replace(currentRoleInfo.redirectPath);
+      window.setTimeout(() => {
+        if (window.location.pathname === "/" || window.location.pathname === "") {
+          window.location.assign(currentRoleInfo.redirectPath);
+        }
+      }, 250);
+    }
   };
 
   return (
@@ -117,9 +142,10 @@ export default function LoginForm({ selectedRole }: { selectedRole: UserRole }) 
 
         <button
           type="submit"
+          disabled={isSubmitting}
           className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
         >
-          <span>{lang === "ar" ? "دخول إلى النظام" : "Login to System"}</span>
+          <span>{isSubmitting ? (lang === "ar" ? "جارٍ الدخول..." : "Signing in...") : (lang === "ar" ? "دخول إلى النظام" : "Login to System")}</span>
           <ArrowLeft className="w-5 h-5 ltr:rotate-180" />
         </button>
       </form>
